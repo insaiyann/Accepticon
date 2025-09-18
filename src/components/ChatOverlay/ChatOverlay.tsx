@@ -217,6 +217,7 @@ export interface ChatOverlayProps {
     }
   ) => void;
   isProcessing?: boolean;
+  onDeleteMessage?: (id: string) => void;
 }
 
 export const ChatOverlay: React.FC<ChatOverlayProps> = ({
@@ -225,7 +226,8 @@ export const ChatOverlay: React.FC<ChatOverlayProps> = ({
   thread,
   messages,
   onSendMessage,
-  isProcessing = false
+  isProcessing = false,
+  onDeleteMessage
 }) => {
   const [inputText, setInputText] = useState('');
   const [isRecording, setIsRecording] = useState(false);
@@ -531,6 +533,16 @@ export const ChatOverlay: React.FC<ChatOverlayProps> = ({
                   className={`chat-message ${normalizedMessage.sender === 'user' ? 'user' : 'assistant'}`}
                 >
                   <div className="chat-message-content">
+                    {onDeleteMessage && (
+                      <button
+                        className="message-delete-button"
+                        onClick={() => onDeleteMessage(normalizedMessage.id)}
+                        aria-label="Delete message"
+                        title="Delete message"
+                      >
+                        <Icon name="delete" size={14} />
+                      </button>
+                    )}
                     {normalizedMessage.type === 'text' && (
                       <div className="message-text">{normalizedMessage.content}</div>
                     )}

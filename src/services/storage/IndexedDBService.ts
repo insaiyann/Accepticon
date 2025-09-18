@@ -617,11 +617,62 @@ class IndexedDBService {
     });
 
     if (imageDeleteResult) {
-      return true; // Successfully deleted from image store
+      // Continue to thread cleanup below
     }
 
-    console.warn(`⚠️ IndexedDB: Message ${id} not found in any store for deletion`);
-    return false; // Message not found in any store
+    // If we didn't delete from any store, exit early
+    if (!(textDeleteResult || audioDeleteResult || imageDeleteResult)) {
+      console.warn(`⚠️ IndexedDB: Message ${id} not found in any store for deletion`);
+      return false;
+    }
+
+    // Clean up references in threads (messageIds and typed collections)
+    try {
+      const threads = await this.getAllThreads();
+      const updatedThreads: Thread[] = [];
+      for (const thread of threads) {
+        const hadId = thread.messageIds.includes(id) ||
+          thread.messages?.text?.includes(id) ||
+          thread.messages?.audio?.includes(id) ||
+          thread.messages?.image?.includes(id);
+        if (hadId) {
+          const beforeCounts = { text: thread.messages.text.length, audio: thread.messages.audio.length, image: thread.messages.image.length };
+          thread.messageIds = thread.messageIds.filter(mId => mId !== id);
+          thread.messages.text = thread.messages.text.filter(mId => mId !== id);
+          thread.messages.audio = thread.messages.audio.filter(mId => mId !== id);
+          thread.messages.image = thread.messages.image.filter(mId => mId !== id);
+          // Recompute metadata flags & counts
+            thread.metadata.messageCount = thread.messageIds.length; // legacy aggregate
+            thread.metadata.hasAudio = thread.messages.audio.length > 0;
+            thread.metadata.hasImages = thread.messages.image.length > 0;
+            thread.metadata.lastActivity = Date.now();
+            // Adjust processingStatus for audio removals
+            if (beforeCounts.audio !== thread.messages.audio.length) {
+              thread.processingStatus.totalAudioMessages = thread.messages.audio.length;
+              // transcribedAudioMessages left best-effort (cannot decrement precisely without reading each message again)
+              if (thread.processingStatus.transcribedAudioMessages > thread.processingStatus.totalAudioMessages) {
+                thread.processingStatus.transcribedAudioMessages = thread.processingStatus.totalAudioMessages;
+              }
+              thread.processingStatus.audioTranscriptionsComplete = thread.processingStatus.transcribedAudioMessages >= thread.processingStatus.totalAudioMessages;
+            }
+          updatedThreads.push(thread);
+        }
+      }
+      if (updatedThreads.length > 0) {
+        await new Promise<void>((resolve) => {
+          const tx = this.db!.transaction([STORES.THREADS], 'readwrite');
+          const store = tx.objectStore(STORES.THREADS);
+          updatedThreads.forEach(t => store.put(t));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+        console.log(`🧹 IndexedDB: Removed message ${id} references from ${updatedThreads.length} thread(s)`);
+      }
+    } catch (cleanupErr) {
+      console.warn(`⚠️ IndexedDB: Failed cleaning up thread references for deleted message ${id}:`, cleanupErr);
+    }
+
+    return true;
   }
 
   /**

@@ -21,7 +21,8 @@ export const InputPanel: React.FC = () => {
     error: messagesError,
     addTextMessage,
     addAudioMessage,
-    addImageMessage
+  addImageMessage,
+  deleteMessage
   } = useMessages();
 
   const {
@@ -32,7 +33,8 @@ export const InputPanel: React.FC = () => {
     deleteThread,
     updateThread,
     toggleCollapsed,
-    moveMessageToThread
+  moveMessageToThread,
+  refreshThreads
   } = useThreads();
 
   // Thread interaction handlers
@@ -403,6 +405,15 @@ export const InputPanel: React.FC = () => {
         messages={threadMessages}
         onSendMessage={handleSendMessage}
         isProcessing={pipelineProcessing}
+        onDeleteMessage={async (id) => {
+          try {
+            await deleteMessage(id);
+            setThreadMessages(prev => prev.filter(m => m.id !== id));
+            await refreshThreads();
+          } catch (e) {
+            console.error('Failed to delete message', e);
+          }
+        }}
       />
     </div>
   );

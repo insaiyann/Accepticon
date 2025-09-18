@@ -195,6 +195,40 @@
   color: var(--nb-text-primary, #49454f);
 }
 
+/* Delete button (per message) */
+.message-delete-button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: transparent;
+  border: none;
+  padding: 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--nb-text-muted);
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.chat-message-content:hover .message-delete-button,
+.message-delete-button:focus-visible {
+  opacity: 1;
+}
+
+.message-delete-button:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--nb-text-primary);
+}
+
+.chat-message.user .message-delete-button:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.message-delete-button:active {
+  transform: scale(0.9);
+}
+
 .chat-message.user .chat-message-content {
   background: var(--nb-accent-purple, #6750a4);
   color: white;
