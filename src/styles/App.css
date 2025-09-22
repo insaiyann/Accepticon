@@ -338,7 +338,9 @@ body {
 .threads-container {
   flex: 1;
   padding: 16px;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
 .threads-container .loading {

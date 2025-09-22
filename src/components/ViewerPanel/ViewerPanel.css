@@ -214,7 +214,8 @@
 
 .viewer-content {
   flex: 1;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -225,6 +226,26 @@
   );
   backdrop-filter: blur(28px) saturate(170%);
   -webkit-backdrop-filter: blur(28px) saturate(170%);
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+
+.viewer-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.viewer-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.viewer-content::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.viewer-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
 }
 
 .tab-placeholder {
@@ -233,6 +254,11 @@
   line-height: 1.4;
   color: var(--nb-text-muted);
   overflow-y: auto;
+  overflow-x: hidden;
+  height: 100%;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  scroll-behavior: smooth;
 }
 
 .tab-placeholder h3 {

@@ -54,7 +54,28 @@
 .thread-tree-content {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 8px;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+
+.thread-tree-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.thread-tree-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thread-tree-content::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.thread-tree-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
 }
 
 /* Thread Node Styles */
